@@ -312,6 +312,31 @@ function obterDuracao() {
     return texto ? "Outro: " + texto : "Outro";
 }
 
+// ===== Perguntas Sim/Não (alergia e medicamento): "Sim" abre o campo para escrever qual =====
+// O campo de texto guarda sempre a resposta final: o que foi digitado (Sim) ou "Nenhuma"/"Nenhum" (Não)
+function aplicarSimNao(grupo, limparValor) {
+    const sim = grupo.querySelector('input[type="radio"][value="Sim"]');
+    const nao = grupo.querySelector('input[type="radio"][value="Não"]');
+    const campo = grupo.querySelector(".campo-detalhe");
+    if (!sim || !nao || !campo) return;
+
+    const valorNao = campo.getAttribute("data-valor-nao") || "";
+    campo.style.display = sim.checked ? "block" : "none";
+    campo.required = sim.checked;
+
+    if (nao.checked) {
+        campo.value = valorNao;
+    } else if (sim.checked && limparValor && campo.value === valorNao) {
+        campo.value = "";
+    }
+    if (sim.checked && limparValor) campo.focus();
+}
+
+function alternarSimNao(radio) {
+    const grupo = radio.closest(".sim-nao-grupo");
+    if (grupo) aplicarSimNao(grupo, true);
+}
+
 // ===== Rascunho do formulário (para voltar dos Termos de Uso direto ao resumo) =====
 const CHAVE_RASCUNHO = "happyBabyRascunhoContratar";
 const VALIDADE_RASCUNHO_MS = 2 * 60 * 60 * 1000; // 2 horas
@@ -376,6 +401,7 @@ function restaurarRascunho() {
     });
 
     alternarDuracaoOutro();
+    document.querySelectorAll(".sim-nao-grupo").forEach(grupo => aplicarSimNao(grupo, false));
     mostrarPergunta(perguntaRevisao);
     return true;
 }
@@ -458,7 +484,12 @@ function gerarCamposCriancas() {
                 <input type="text" id="nomeCrianca${i}" class="campo-nome-crianca" placeholder="Nome da criança" required>
                 <input type="text" id="idadeCrianca${i}" class="campo-idade-crianca" placeholder="Idade" required>
             </div>
-            <input type="text" id="alergiaCrianca${i}" class="campo-alergia-crianca" placeholder="Alergias (ou escreva Nenhuma)" required>
+            <div class="sim-nao-grupo">
+                <p class="texto-etapa" style="margin:12px 0 6px;"><strong>A criança tem alguma alergia?</strong></p>
+                <label class="aceite"><input type="radio" name="temAlergia${i}" value="Sim" required onchange="alternarSimNao(this)"> Sim</label>
+                <label class="aceite"><input type="radio" name="temAlergia${i}" value="Não" required onchange="alternarSimNao(this)"> Não</label>
+                <input type="text" id="alergiaCrianca${i}" class="campo-alergia-crianca campo-detalhe" data-rotulo="Alergias" data-valor-nao="Nenhuma" placeholder="Qual alergia?" style="display:none; margin-top:10px;">
+            </div>
         `;
         container.appendChild(bloco);
     }
@@ -483,7 +514,12 @@ function gerarCamposMedicamentos() {
             bloco.className = "bloco-crianca";
             bloco.innerHTML = `
                 <h4 class="titulo-crianca" data-indice="${i}"></h4>
-                <input type="text" id="medicamentoCrianca${i}" placeholder="Medicamento (ou escreva Nenhum)" required>
+                <div class="sim-nao-grupo">
+                    <p class="texto-etapa" style="margin:12px 0 6px;"><strong>A criança utiliza algum medicamento?</strong></p>
+                    <label class="aceite"><input type="radio" name="temMedicamento${i}" value="Sim" required onchange="alternarSimNao(this)"> Sim</label>
+                    <label class="aceite"><input type="radio" name="temMedicamento${i}" value="Não" required onchange="alternarSimNao(this)"> Não</label>
+                    <input type="text" id="medicamentoCrianca${i}" class="campo-detalhe" data-rotulo="Medicamento" data-valor-nao="Nenhum" placeholder="Qual medicamento (e dose/horário)?" style="display:none; margin-top:10px;">
+                </div>
             `;
             container.appendChild(bloco);
         }

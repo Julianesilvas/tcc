@@ -221,7 +221,7 @@ Pensando nisso, a My Happy Baby realiza toda a intermediação entre a família 
         <span class="tag-pergunta tag-obrigatoria">Resposta obrigatória</span>
     </h2>
 
-        <p class="texto-etapa">Informe o nome, a idade e as alergias de cada criança. Se não houver alergias, escreva "Nenhuma".</p>
+        <p class="texto-etapa">Informe o nome e a idade de cada criança e responda se ela tem alguma alergia.</p>
         <div id="containerCriancas"></div>
 
     <div class="linha-form pergunta-botoes">
@@ -237,7 +237,7 @@ Pensando nisso, a My Happy Baby realiza toda a intermediação entre a família 
         <span class="tag-pergunta tag-obrigatoria">Resposta obrigatória</span>
     </h2>
 
-        <p class="texto-etapa">Se a criança não usa nenhum medicamento, escreva "Nenhum".</p>
+        <p class="texto-etapa">Para cada criança, responda se ela utiliza algum medicamento.</p>
         <div id="containerMedicamentos"></div>
 
     <div class="linha-form pergunta-botoes">
@@ -795,18 +795,20 @@ Pensando nisso, a My Happy Baby realiza toda a intermediação entre a família 
             if (!c) return '';
             var saida = [];
             c.querySelectorAll('.bloco-crianca').forEach(function (bloco) {
-                var h = bloco.querySelector('h4');
+                var h4 = bloco.querySelector('h4');
                 var campos = Array.prototype.filter.call(
                     bloco.querySelectorAll('input, textarea'),
-                    function (el) { return (el.value || '').trim() !== ''; }
+                    function (el) { return el.type !== 'radio' && el.type !== 'checkbox'; }
                 );
-                var linhas = campos.map(function (el) {
-                    var rotulo = (el.placeholder || '').replace(/\s*\(.*\)\s*$/, '');
-                    var valor = el.value.trim();
-                    return bloco.querySelectorAll('input, textarea').length > 1
-                        ? rotulo + ': ' + valor : valor;
-                });
-                var titulo = h ? h.textContent.trim() : '';
+                var linhas = campos
+                    .filter(function (el) { return (el.value || '').trim() !== ''; })
+                    .map(function (el) {
+                        var rotulo = el.getAttribute('data-rotulo')
+                            || (el.placeholder || '').replace(/\s*\(.*\)\s*$/, '');
+                        var valor = el.value.trim();
+                        return campos.length > 1 ? rotulo + ': ' + valor : valor;
+                    });
+                var titulo = h4 ? h4.textContent.trim() : '';
                 saida.push('• ' + (titulo ? titulo + ' - ' : '') + linhas.join(' | '));
             });
             return saida.join('\n');
