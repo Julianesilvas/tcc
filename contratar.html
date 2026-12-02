@@ -166,10 +166,8 @@ Pensando nisso, a My Happy Baby realiza toda a intermediação entre a família 
                 pattern=".*\S.*" title="Preencha este campo." required>
         </div>
         <div class="linha-form">
-            <input type="text" id="complementoResponsavel" placeholder="Complemento (ex.: apto 42, bloco B ou casa)"
-                pattern=".*\S.*" title="Preencha este campo." required>
-            <input type="text" id="referenciaResponsavel" placeholder="Ponto de referência (ex.: em frente à padaria)"
-                pattern=".*\S.*" title="Preencha este campo." required>
+            <input type="text" id="complementoResponsavel" placeholder="Complemento (opcional - ex.: apto 42, bloco B ou casa)">
+            <input type="text" id="referenciaResponsavel" placeholder="Ponto de referência (opcional - ex.: em frente à padaria)">
         </div>
         <div class="linha-form">
             <input type="text" id="cidadeResponsavel" placeholder="Cidade" required>
@@ -791,20 +789,27 @@ Pensando nisso, a My Happy Baby realiza toda a intermediação entre a família 
                 function (i) { return i.value; }
             ).join(', ');
         }
-        // Lê os campos que o script.js gera dinamicamente (uma linha por criança)
+        // Lê os blocos por criança gerados pelo script.js (.bloco-crianca)
         function coletar(containerId) {
             var c = document.getElementById(containerId);
             if (!c) return '';
-            var linhas = [];
-            c.querySelectorAll('input, textarea, select').forEach(function (el) {
-                if ((el.type === 'checkbox' || el.type === 'radio') && !el.checked) return;
-                var valor = (el.value || '').trim();
-                if (!valor) return;
-                var rotulo = (el.labels && el.labels[0] && el.labels[0].textContent.trim())
-                    || el.getAttribute('aria-label') || el.placeholder || '';
-                linhas.push('  • ' + (rotulo ? rotulo + ': ' : '') + valor);
+            var saida = [];
+            c.querySelectorAll('.bloco-crianca').forEach(function (bloco) {
+                var h = bloco.querySelector('h4');
+                var campos = Array.prototype.filter.call(
+                    bloco.querySelectorAll('input, textarea'),
+                    function (el) { return (el.value || '').trim() !== ''; }
+                );
+                var linhas = campos.map(function (el) {
+                    var rotulo = (el.placeholder || '').replace(/\s*\(.*\)\s*$/, '');
+                    var valor = el.value.trim();
+                    return bloco.querySelectorAll('input, textarea').length > 1
+                        ? rotulo + ': ' + valor : valor;
+                });
+                var titulo = h ? h.textContent.trim() : '';
+                saida.push('• ' + (titulo ? titulo + ' - ' : '') + linhas.join(' | '));
             });
-            return linhas.join('\n');
+            return saida.join('\n');
         }
         function dataBR(iso) {
             var p = (iso || '').split('-');
@@ -817,10 +822,10 @@ Pensando nisso, a My Happy Baby realiza toda a intermediação entre a família 
 
             var endereco = [
                 v('enderecoResponsavel') + ', ' + v('numeroResponsavel'),
-                v('complementoResponsavel'),
+                v('complementoResponsavel') || null,
                 v('cidadeResponsavel') + '/' + v('estadoResponsavel'),
                 'CEP ' + v('cepResponsavel')
-            ].join(' - ');
+            ].filter(Boolean).join(' - ');
 
             var linhas = [
                 '*NOVA SOLICITAÇÃO DE CONTRATAÇÃO - My Happy Baby*',
@@ -837,7 +842,7 @@ Pensando nisso, a My Happy Baby realiza toda a intermediação entre a família 
                 'E-mail: ' + v('emailResponsavel'),
                 'Profissão: ' + v('profissaoResponsavel'),
                 'Endereço: ' + endereco,
-                'Referência: ' + v('referenciaResponsavel'),
+                v('referenciaResponsavel') ? 'Referência: ' + v('referenciaResponsavel') : null,
                 '',
                 '*Crianças (' + v('qtdCriancas') + ')*',
                 coletar('containerCriancas'),
@@ -869,7 +874,7 @@ Pensando nisso, a My Happy Baby realiza toda a intermediação entre a família 
                 '*Como conheceu a Happy Baby:* ' + v('comoConheceu'),
                 '*Aceita receber novidades:* ' + marcados('receberNovidades')
             ];
-            return linhas.join('\n');
+            return linhas.filter(function (l) { return l !== null; }).join('\n');
         }
 
         function urlWhats() {
