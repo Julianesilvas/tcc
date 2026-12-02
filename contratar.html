@@ -768,5 +768,166 @@ Pensando nisso, a My Happy Baby realiza toda a intermediação entre a família 
     </footer>
 
     <script src="script.js"></script>
+    <script>
+    /* ===== Envio do resumo da contratação para o WhatsApp da Happy Baby ===== */
+    (function () {
+        // >>> Coloque aqui o MESMO número que está na página de contato (com DDD).
+        // Ex.: '14999999999' ou '5514999999999'
+        var WHATSAPP_HAPPY_BABY = '16982433302';
+
+        var jaEnviou = false;
+
+        function v(id) {
+            var el = document.getElementById(id);
+            return el ? (el.value || '').trim() : '';
+        }
+        function t(id) {
+            var el = document.getElementById(id);
+            return el ? (el.textContent || '').trim() : '';
+        }
+        function marcados(name) {
+            return Array.prototype.map.call(
+                document.querySelectorAll('input[name="' + name + '"]:checked'),
+                function (i) { return i.value; }
+            ).join(', ');
+        }
+        // Lê os campos que o script.js gera dinamicamente (uma linha por criança)
+        function coletar(containerId) {
+            var c = document.getElementById(containerId);
+            if (!c) return '';
+            var linhas = [];
+            c.querySelectorAll('input, textarea, select').forEach(function (el) {
+                if ((el.type === 'checkbox' || el.type === 'radio') && !el.checked) return;
+                var valor = (el.value || '').trim();
+                if (!valor) return;
+                var rotulo = (el.labels && el.labels[0] && el.labels[0].textContent.trim())
+                    || el.getAttribute('aria-label') || el.placeholder || '';
+                linhas.push('  • ' + (rotulo ? rotulo + ': ' : '') + valor);
+            });
+            return linhas.join('\n');
+        }
+        function dataBR(iso) {
+            var p = (iso || '').split('-');
+            return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : iso;
+        }
+
+        function montarMensagem() {
+            var duracao = v('duracaoContratacao') === 'Outro'
+                ? (v('duracaoOutro') || 'Outro') : v('duracaoContratacao');
+
+            var endereco = [
+                v('enderecoResponsavel') + ', ' + v('numeroResponsavel'),
+                v('complementoResponsavel'),
+                v('cidadeResponsavel') + '/' + v('estadoResponsavel'),
+                'CEP ' + v('cepResponsavel')
+            ].join(' - ');
+
+            var linhas = [
+                '*NOVA SOLICITAÇÃO DE CONTRATAÇÃO - My Happy Baby*',
+                '',
+                '*Profissional escolhida*',
+                t('resumoNomeBaba') || v('selectBaba'),
+                t('resumoCidadeBaba'),
+                '',
+                '*Responsável*',
+                'Nome: ' + v('nomeResponsavel'),
+                'CPF: ' + v('cpfResponsavel'),
+                'Nascimento: ' + dataBR(v('nascimentoResponsavel')),
+                'Telefone/WhatsApp: ' + v('telefoneResponsavel'),
+                'E-mail: ' + v('emailResponsavel'),
+                'Profissão: ' + v('profissaoResponsavel'),
+                'Endereço: ' + endereco,
+                'Referência: ' + v('referenciaResponsavel'),
+                '',
+                '*Crianças (' + v('qtdCriancas') + ')*',
+                coletar('containerCriancas'),
+                '',
+                '*Medicamentos*',
+                coletar('containerMedicamentos'),
+                '',
+                '*Rotina de sono*',
+                coletar('containerRotinaSono'),
+                '',
+                '*Rotina geral*',
+                coletar('containerRotinaGeral'),
+                '',
+                '*Personalidade:* ' + v('personalidadeCrianca'),
+                '*Atividades que gosta:* ' + marcados('atividadeCrianca'),
+                '',
+                '*Serviço*',
+                'Início previsto: ' + dataBR(v('dataInicio')),
+                'Período: ' + v('periodoContratacao'),
+                'Duração: ' + duracao,
+                'Horário aproximado: ' + v('horarioAproximado'),
+                'Dias: ' + marcados('diaSemana'),
+                'Atividades esperadas: ' + marcados('atividadeEsperada'),
+                '',
+                '*Regras da casa:* ' + v('regraCasa'),
+                '*Informações adicionais:* ' + v('informacoesAdicionaisServico'),
+                '',
+                '*Se a profissional não estiver disponível:* ' + marcados('substituta'),
+                '*Como conheceu a Happy Baby:* ' + v('comoConheceu'),
+                '*Aceita receber novidades:* ' + marcados('receberNovidades')
+            ];
+            return linhas.join('\n');
+        }
+
+        function urlWhats() {
+            var num = (WHATSAPP_HAPPY_BABY || '').replace(/\D/g, '');
+            if (!num) return null;
+            if (num.length <= 11) num = '55' + num;
+            return 'https://wa.me/' + num + '?text=' + encodeURIComponent(montarMensagem());
+        }
+
+        function sucessoVisivel() {
+            var s = document.getElementById('sucesso');
+            return !!s && s.offsetHeight > 0 && getComputedStyle(s).display !== 'none';
+        }
+
+        // Botão de reserva na tela de sucesso (caso o navegador bloqueie a nova aba)
+        function adicionarBotaoReserva(url) {
+            var box = document.querySelector('#sucesso .sucesso-box');
+            if (!box || document.getElementById('btnWhatsReenviar')) return;
+            var a = document.createElement('a');
+            a.id = 'btnWhatsReenviar';
+            a.className = 'btn-contratar';
+            a.href = url;
+            a.target = '_blank';
+            a.rel = 'noopener';
+            a.style.display = 'inline-block';
+            a.style.marginBottom = '12px';
+            a.textContent = 'Enviar resumo pelo WhatsApp';
+            box.insertBefore(a, box.querySelector('a.btn-contratar'));
+        }
+
+        function enviar() {
+            if (jaEnviou) return true;
+            if (!sucessoVisivel()) return false;
+            var url = urlWhats();
+            if (!url) {
+                console.warn('Defina WHATSAPP_HAPPY_BABY no script do contratar.html.');
+                return true;
+            }
+            jaEnviou = true;
+            window.open(url, '_blank', 'noopener');
+            adicionarBotaoReserva(url);
+            return true;
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            var btn = document.querySelector('button[onclick="finalizarContratacao()"]');
+            if (!btn) return;
+            // Roda depois do onclick original (validação + tela de sucesso)
+            btn.addEventListener('click', function () {
+                if (enviar()) return;
+                var tentativas = 0;
+                var timer = setInterval(function () {
+                    if (enviar() || ++tentativas > 15) clearInterval(timer);
+                }, 300);
+            });
+        });
+    })();
+    </script>
+
 </body>
 </html>
