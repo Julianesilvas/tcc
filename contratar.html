@@ -19,6 +19,9 @@
 
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="contratar.css">
+    <style>
+        .tag-pergunta.tag-opcional { background: #eef1f4; color: #5b6770; border-color: #d5dbe0; }
+    </style>
 
 </head>
 
@@ -184,11 +187,11 @@ Pensando nisso, a My Happy Baby realiza toda a intermediação entre a família 
 <div class="etapa pergunta" id="pergunta7">
 
     <h2 class="pergunta-titulo">Qual é a sua profissão?
-        <span class="tag-pergunta tag-obrigatoria">Resposta obrigatória</span>
+        <span class="tag-pergunta tag-opcional">Resposta opcional</span>
     </h2>
 
         <div class="pergunta-campo">
-            <input type="text" id="profissaoResponsavel" placeholder="Profissão" required>
+            <input type="text" id="profissaoResponsavel" placeholder="Profissão">
         </div>
 
     <div class="linha-form pergunta-botoes">
@@ -250,7 +253,7 @@ Pensando nisso, a My Happy Baby realiza toda a intermediação entre a família 
 <div class="etapa pergunta" id="pergunta11">
 
     <h2 class="pergunta-titulo">Qual a rotina de sono de cada criança?
-        <span class="tag-pergunta tag-obrigatoria">Resposta obrigatória</span>
+        <span class="tag-pergunta tag-opcional">Resposta opcional</span>
     </h2>
 
         <div id="containerRotinaSono"></div>
@@ -481,11 +484,11 @@ Pensando nisso, a My Happy Baby realiza toda a intermediação entre a família 
 <div class="etapa pergunta" id="pergunta22">
 
     <h2 class="pergunta-titulo">Deseja adicionar alguma informação sobre o serviço?
-        <span class="tag-pergunta tag-obrigatoria">Resposta obrigatória</span>
+        <span class="tag-pergunta tag-opcional">Resposta opcional</span>
     </h2>
 
         <div class="pergunta-campo">
-            <textarea id="informacoesAdicionaisServico" rows="6" required placeholder="Escreva qualquer informação que possa ajudar nossa equipe a encontrar a profissional ideal para sua família."></textarea>
+            <textarea id="informacoesAdicionaisServico" rows="6" placeholder="Escreva qualquer informação que possa ajudar nossa equipe a encontrar a profissional ideal para sua família."></textarea>
         </div>
 
     <div class="linha-form pergunta-botoes">
@@ -586,15 +589,15 @@ Pensando nisso, a My Happy Baby realiza toda a intermediação entre a família 
 <div class="etapa pergunta" id="pergunta26">
 
     <h2 class="pergunta-titulo">Deseja receber novidades da My Happy Baby?
-        <span class="tag-pergunta tag-obrigatoria">Resposta obrigatória</span>
+        <span class="tag-pergunta tag-opcional">Resposta opcional</span>
     </h2>
 
         <label class="aceite">
-            <input type="radio" name="receberNovidades" value="Sim" required>
+            <input type="radio" name="receberNovidades" value="Sim">
             Sim, quero receber dicas sobre maternidade, cuidados infantis e novidades da My Happy Baby por e-mail.
         </label>
         <label class="aceite">
-            <input type="radio" name="receberNovidades" value="Não" required>
+            <input type="radio" name="receberNovidades" value="Não">
             Não, obrigado(a).
         </label>
 
@@ -842,7 +845,7 @@ Pensando nisso, a My Happy Baby realiza toda a intermediação entre a família 
                 'Nascimento: ' + dataBR(v('nascimentoResponsavel')),
                 'Telefone/WhatsApp: ' + v('telefoneResponsavel'),
                 'E-mail: ' + v('emailResponsavel'),
-                'Profissão: ' + v('profissaoResponsavel'),
+                v('profissaoResponsavel') ? 'Profissão: ' + v('profissaoResponsavel') : null,
                 'Endereço: ' + endereco,
                 v('referenciaResponsavel') ? 'Referência: ' + v('referenciaResponsavel') : null,
                 '',
@@ -852,9 +855,9 @@ Pensando nisso, a My Happy Baby realiza toda a intermediação entre a família 
                 '*Medicamentos*',
                 coletar('containerMedicamentos'),
                 '',
-                '*Rotina de sono*',
-                coletar('containerRotinaSono'),
-                '',
+                coletar('containerRotinaSono') ? '*Rotina de sono*' : null,
+                coletar('containerRotinaSono') || null,
+                coletar('containerRotinaSono') ? '' : null,
                 '*Rotina geral*',
                 coletar('containerRotinaGeral'),
                 '',
@@ -870,11 +873,11 @@ Pensando nisso, a My Happy Baby realiza toda a intermediação entre a família 
                 'Atividades esperadas: ' + marcados('atividadeEsperada'),
                 '',
                 '*Regras da casa:* ' + v('regraCasa'),
-                '*Informações adicionais:* ' + v('informacoesAdicionaisServico'),
+                v('informacoesAdicionaisServico') ? '*Informações adicionais:* ' + v('informacoesAdicionaisServico') : null,
                 '',
                 '*Se a profissional não estiver disponível:* ' + marcados('substituta'),
                 '*Como conheceu a My Happy Baby:* ' + v('comoConheceu'),
-                '*Aceita receber novidades:* ' + marcados('receberNovidades')
+                marcados('receberNovidades') ? '*Aceita receber novidades:* ' + marcados('receberNovidades') : null
             ];
             return linhas.filter(function (l) { return l !== null; }).join('\n');
         }
