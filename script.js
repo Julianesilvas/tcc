@@ -544,8 +544,8 @@ function gerarCamposRotinaSono() {
             bloco.innerHTML = `
                 <h4 class="titulo-crianca" data-indice="${i}"></h4>
                 <div class="linha-form">
-                    <input type="text" id="horarioAcordarCrianca${i}" placeholder="Horário que costuma acordar" required>
-                    <input type="text" id="horarioDormirCrianca${i}" placeholder="Horário que costuma dormir" required>
+                    <input type="text" id="horarioAcordarCrianca${i}" placeholder="Horário que costuma acordar">
+                    <input type="text" id="horarioDormirCrianca${i}" placeholder="Horário que costuma dormir">
                 </div>
             `;
             container.appendChild(bloco);
